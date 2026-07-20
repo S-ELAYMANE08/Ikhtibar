@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج اغتنم — اختبار الأسبوع الأول والثاني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-deep:#123B72;
+    --blue:#1B4F91;
+    --blue-mid:#2B67B3;
+    --blue-light:#EAF1FB;
+    --white:#FFFFFF;
+    --sage:#3F7A56;
+    --sage-bg:#E4F0E7;
+    --terra:#B3423A;
+    --terra-bg:#FBE8E6;
+    --ink:#122333;
+    --ink-soft:#4A5A6A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Tajawal',sans-serif;
+    background:var(--blue);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.07) 0, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,0.06) 0, transparent 50%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 14px);
+    color:var(--white);
+    display:flex;
+    justify-content:center;
+    padding:36px 16px;
+  }
+  .page{width:100%;max-width:640px;}
+
+  .icon-wrap{display:flex;justify-content:center;margin-bottom:22px;}
+  .badge{
+    width:150px;height:150px;
+    border-radius:50%;
+    background:var(--white);
+    color:var(--blue);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.18);
+  }
+  .badge .label{font-size:13px;font-weight:500;color:var(--blue-mid);margin-bottom:2px;}
+  .badge .name{font-size:30px;font-weight:900;}
+
+  h1.week{
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    margin:0 0 28px;
+  }
+
+  .card{
+    background:var(--white);
+    color:var(--ink);
+    border-radius:18px;
+    padding:30px 26px;
+    box-shadow:0 16px 40px rgba(0,0,0,0.2);
+  }
+
+  .intro-desc{
+    font-size:14.5px;
+    line-height:1.9;
+    color:var(--ink-soft);
+    text-align:center;
+    margin:0 0 22px;
+  }
+  .intro-stats{
+    display:flex;
+    justify-content:center;
+    gap:22px;
+    margin-bottom:26px;
+  }
+  .stat{text-align:center;}
+  .stat b{display:block;font-size:22px;color:var(--blue);}
+  .stat span{font-size:12px;color:var(--ink-soft);}
+
+  /* تصفيف المؤقت */
+  .timer-banner {
+    background: var(--terra-bg);
+    border: 1.5px solid var(--terra);
+    color: var(--terra);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin-bottom:6px;}
+  input[type=text]{
+    width:100%;
+    padding:13px 14px;
+    border-radius:10px;
+    border:1.5px solid #D7E1EE;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    margin-bottom:18px;
+    background:var(--blue-light);
+    color:var(--ink);
+  }
+  input[type=text]:focus{outline:none;border-color:var(--blue);}
+
+  button{
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    padding:13px 22px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    width:100%;
+    transition:opacity .15s, transform .1s;
+  }
+  button.primary{background:var(--blue);color:var(--white);}
+  button.primary:hover:not(:disabled){background:var(--blue-deep);}
+  button.primary:active:not(:disabled){transform:scale(0.99);}
+  button:disabled{opacity:.4;cursor:default;}
+  button.ghost{background:var(--blue-light);color:var(--blue);margin-top:10px;}
+  button.ghost:hover{background:#DCE9FA;}
+
+  .progress-track{
+    height:6px;
+    background:var(--blue-light);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--blue);
+    border-radius:6px;
+    transition:width .25s;
+  }
+  .qcount{font-size:12px;color:var(--ink-soft);text-align:center;margin-bottom:4px;}
+  .axis-label{font-size:12.5px;color:var(--blue-mid);text-align:center;font-weight:500;margin-bottom:10px;}
+  .question{font-size:18px;font-weight:500;line-height:1.8;text-align:center;margin:0 0 22px;}
+
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .option{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 15px;
+    background:var(--blue-light);
+    border:1.5px solid transparent;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14.5px;
+    text-align:right;
+  }
+  .option:hover{border-color:var(--blue-mid);}
+  .option.correct{background:var(--sage-bg);border-color:var(--sage);color:#254A34;}
+  .option.wrong{background:var(--terra-bg);border-color:var(--terra);color:#5C2622;}
+  .option .letter{
+    width:26px;height:26px;min-width:26px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:700;
+    background:var(--white);
+    color:var(--blue);
+  }
+  .option.correct .letter{background:var(--sage);color:#fff;}
+  .option.wrong .letter{background:var(--terra);color:#fff;}
+
+  .feedback{
+    margin-top:16px;
+    font-size:13px;
+    line-height:1.8;
+    color:var(--ink-soft);
+    background:var(--blue-light);
+    border-right:3px solid var(--blue);
+    padding:12px 14px;
+    border-radius:8px;
+    display:none;
+  }
+
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;}
+  .nav button{width:auto;flex:1;}
+  .nav .secondary{background:var(--blue-light);color:var(--blue);}
+
+  .result{text-align:center;}
+  .result .icon-ok{
+    width:70px;height:70px;
+    border-radius:50%;
+    background:var(--sage-bg);
+    color:var(--sage);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 18px;
+    font-size:34px;
+  }
+  .result h2{font-size:20px;font-weight:700;margin:0 0 6px;}
+  .result .dua{font-size:14px;color:var(--ink-soft);margin:0 0 22px;}
+  .result .score{font-size:46px;font-weight:900;color:var(--blue);margin:6px 0 2px;}
+  .result .score-label{font-size:13px;color:var(--ink-soft);margin-bottom:20px;}
+  .status-line{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    background:var(--blue-light);
+    border-radius:8px;
+    padding:9px 12px;
+    margin-bottom:18px;
+  }
+
+  .material-screen{text-align:center;}
+  .material-icon{
+    width:74px;height:74px;
+    border-radius:20px;
+    background:var(--blue-light);
+    color:var(--blue);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 20px;
+    font-size:32px;
+  }
+  .material-chip{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    color:var(--blue);
+    background:var(--blue-light);
+    border:1px solid #D7E1EE;
+    border-radius:999px;
+    padding:5px 16px;
+    margin-bottom:14px;
+  }
+  .material-part{font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;}
+  .material-title{
+    font-size:19px;
+    font-weight:700;
+    line-height:1.7;
+    color:var(--ink);
+    margin:0 0 22px;
+  }
+  .material-stats{
+    display:flex;
+    justify-content:center;
+    gap:22px;
+    margin-bottom:28px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="icon-wrap">
+    <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+      <rect x="9" y="14" width="40" height="34" rx="6" stroke="#FFFFFF" stroke-width="3.2"/>
+      <line x1="9" y1="24" x2="49" y2="24" stroke="#FFFFFF" stroke-width="3.2"/>
+      <line x1="19" y1="8" x2="19" y2="18" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="39" y1="8" x2="39" y2="18" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="49" cy="47" r="17" fill="#123B72" stroke="#FFFFFF" stroke-width="3.2"/>
+      <line x1="49" y1="47" x2="49" y2="37" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="49" y1="47" x2="56" y2="50" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="badge">
+    <div class="label">برنامج</div>
+    <div class="name">اغتنم</div>
+  </div>
+
+  <h1 class="week">اختبار الأسبوع الأول والثاني</h1>
+
+  <!-- شريط المؤقت التنازلي المحدث لـ 30 دقيقة -->
+  <div id="timerBanner" class="timer-banner">الوقت المتبقي: 30:00</div>
+
+  <div class="card" id="cardArea"></div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeOuP9wgJLWWU4BljgE5B51J1CS8bXdEWmc7_zPagnN-iuydGCZRaSpsw-H8PpWI4mYA/exec";
+
+const questions = [
+  { axis: "المحور ١ — سطوة القرآن",
+    q: "ذكر الكاتب حديث أبي بكر الصديق رضي الله عنه كمثال على «سطوة القرآن»، فماذا حدث حين بنى مسجداً بفناء داره وأخذ يصلي ويقرأ فيه؟",
+    options: ["لم يلتفت إليه أحد من أهل مكة","منعه المشركون من القراءة فانتقل إلى المدينة فوراً","تقصّف عليه نساء المشركين وأبناؤهم معجَبين، وبكى فأفزع ذلك أشراف قريش","قرأ سراً في بيته فقط ولم يخرج منه أبداً"],
+    correct: 2,
+    note: "في صحيح البخاري: «فيتقصّف عليه نساء المشركين وأبناؤهم يعجبون وينظرون إليه، وكان أبو بكر رجلاً بكّاءً لا يملك دمعه حين يقرأ القرآن، فأفزع ذلك أشراف قريش» — مثال على الأثر الحسي لسطوة القرآن حتى على المشركين."
+  },
+  { axis: "المحور ٢ — تأمل .. كيف انبهروا!",
+    q: "من الذي وصف تأثره بسماع سورة الطور في صلاة المغرب خلف النبي ﷺ بقوله: «كاد قلبي أن يطير»، مع أنه كان حينها مشركاً جاء يفاوض في أسرى بدر؟",
+    options: ["أسيد بن حضير","عبد الله بن مسعود","أبو موسى الأشعري","جبير بن مطعم"],
+    correct: 3,
+    note: "رواه البخاري: سمع جبير بن مطعم النبي ﷺ يقرأ سورة الطور فلما بلغ آيات ﴿أَمْ خُلِقُوا مِنْ غَيْرِ شَيْءٍ...﴾ قال: «كاد قلبي أن يطير»."
+  },
+  { axis: "المحور ٣ — منازل الأشعريين",
+    q: "بم كان النبي ﷺ يعرف منازل الأشعريين بالليل مع أنه لم يكن قد رأى منازلهم حين نزلوا بالنهار؟",
+    options: ["من الأضواء التي يوقدونها في بيوتهم","من أصواتهم بالقرآن حين يقرؤون في جوف الليل","من كثرة زوارهم ليلاً","من رائحة الطعام التي تفوح من بيوتهم"],
+    correct: 1,
+    note: "الحديث: «إني لأعرف أصوات رفقة الأشعريين بالقرآن حين يدخلون بالليل، وأعرف منازلهم من أصواتهم بالقرآن بالليل، وإن كنت لم أر منازلهم حين نزلوا بالنهار»."
+  },
+  { axis: "المحور ٤ — مع القلوب الصخرية",
+    q: "بعد أن جرّب الكاتب وسائل كثيرة لعلاج قسوة القلب, ما الدواء الوحيد الذي وجد فيه الشفاء الفعّال الناجع؟",
+    options: ["تدبر القرآن","كثرة قراءة كتب الرقائق فقط دون تطبيق","الانعزال التام عن الناس","الإكثار من النوافل دون تفكر في المعنى"],
+    correct: 0,
+    note: "يقول الكاتب: «وجدت العلاج الحقيقي الفعّال الناجع المذهل في دواء واحد فقط... هذا العلاج هو بكل اختصار (تدبر القرآن)»، مستشهداً بقوله تعالى ﴿وَشِفَاءٌ لِمَا فِي الصُّدُورِ﴾."
+  },
+  { axis: "المحور ٥ — الشاردون",
+    q: "لماذا رأى الكاتب أن تدبر القرآن هو أنفع علاج لحالات الانحراف عن الدين (سواء كانت المشكلة علمية أو سلوكية)؟",
+    options: ["لأنه أسرع من أي كتاب آخر في القراءة","لأنه لا يحتاج إلى فهم أو تفكر","لأنه يجمع بين نوعي العلاج الإيماني والعلمي معاً، وهذا لا يكاد يوجد في غيره","لأنه يعالج الجانب السلوكي فقط دون العلمي"],
+    correct: 2,
+    note: "قال: «لا أعرف علاجاً أنفع من (تدبر القرآن) فإن القرآن يجمع نوعي العلاج (الإيماني والعلمي) وهذا لا يكاد يوجد في غير القرآن»."
+  },
+  { axis: "المحور ٦ — تطويل الطريق",
+    q: "ما وجهة نظر الكاتب في الاعتماد المبالَغ فيه على الدراسات الفكرية الموسّعة وحدها لمقاومة الانحرافات الفكرية المعاصرة؟",
+    options: ["هي الوسيلة الوحيدة الصحيحة ولا غنى عنها إطلاقاً","قد تُطيل الطريق، بينما قراءة واحدة صادقة متجردة للقرآن كفيلة بأن تُسقط أمام الشاب أغلب هذه الانحرافات","يجب منعها بالكلية وتحريم قراءتها","لا علاقة لها بموضوع التدبر من قريب أو بعيد"],
+    correct: 1,
+    note: "يقول: «قراءة واحدة صادقة لكتاب الله تصنع في العقل المسلم ما لا تصنعه كل المطولات الفكرية»، وأن إقبال الشباب على تدبر القرآن يجعل «الدور المعرفي» ينتهي تقريباً."
+  },
+  { axis: "المحور ٧ — من مناطق التدبر",
+    q: "أي أبواب الانتفاع بالقرآن رجّحه الكاتب نقلاً عن ابن تيمية بأنه أشرف وأعظم؟",
+    options: ["حفظ التفاصيل الدقيقة للأحكام الفقهية فقط","معرفة أسباب النزول دون سواها","الاهتمام بعلم القراءات القرآنية حصراً","تدبر حقائق العلم بالله (الخطاب العلمي)، لأنه أشرف من الخطاب العملي قدراً وصفة"],
+    correct: 3,
+    note: "نقل الكاتب عن ابن تيمية: «فإن الخطاب العلمي في القرآن أشرف من الخطاب العملي قدراً وصفة»، وذكر أن جهل كثير من المثقفين المعاصرين بالعلم بالله أعظم انحطاط معرفي."
+  },
+  { axis: "المحور ٨ — كل المنهج في أم الكتاب",
+    q: "كيف وصف النبي ﷺ سورة الفاتحة في الحديث الذي استشهد به الكاتب؟",
+    options: ["أعظم سورة في القرآن، وهي السبع المثاني والقرآن العظيم","سورة قصيرة لا تحتاج إلى تدبر","سورة مدنية متأخرة النزول","سورة تُقرأ في النوافل فقط دون الفرائض"],
+    correct: 0,
+    note: "في صحيح البخاري: قال النبي ﷺ لأبي سعيد المعلّى: «لأعلمنّك سورة هي أعظم سورة في القرآن... هي السبع المثاني والقرآن العظيم الذي أوتيته»."
+  },
+  { axis: "المحور ٩ — الحبل الناظم في كتاب الله",
+    q: "ما «الخيط الناظم» الذي يرى الكاتب أنه يربط جميع موضوعات القرآن المتعددة (من أسماء الله، وقصص الأنبياء، والتشريعات، وغيرها)؟",
+    options: ["الترتيب الزمني الدقيق للأحداث التاريخية","الاهتمام بالأحكام الفقهية دون غيرها","عمارة النفوس بالله — أي تعظيم الله وربط القلوب به في كل حال","سرد قصص الأنبياء فقط دون سائر الموضوعات"],
+    correct: 2,
+    note: "يقول: «هذه قضية التي يدور حولها القرآن ويربط كل شيء بها هي (عمارة النفوس بالله)»، وضرب أمثلة كثيرة من سورة البقرة والتشريعات التي تُختم كلها بهذا المعنى."
+  },
+  { axis: "الخاتمة",
+    q: "بحسب توجيه النبي ﷺ لعبد الله بن عمرو رضي الله عنه في تحزيب القرآن، ما المدة الزمنية التي حدّدها له لختم القرآن؟",
+    options: ["يوم واحد فقط في كل مرة","بين أسبوع وشهر — لا يزيد على الشهر ولا ينقص عن الأسبوع","سنة كاملة لا تقل عنها","لم يحدد النبي ﷺ أي مدة"],
+    correct: 1,
+    note: "في صحيح البخاري: قال له ﷺ «اقرأ القرآن في شهر»، فلما ذكر عبد الله أن لديه قوة قال: «فاقرأه في سبع ولا تزد على ذلك»، فجعل النطاق الزمني بين أسبوع وشهر."
+  },
+
+  { axis: "محاضرة معجزة القرآن — نور القرآن وقلب المؤمن",
+    q: "كيف شبّه الدكتور فريد الأنصاري العلاقة بين «نور القرآن» و«قلب المؤمن» في ضوء الآيات التي استشهد بها من سورة النور؟",
+    options: ["القرآن هو المصباح، وقلب المؤمن هو الزجاجة التي تحميه","القرآن هو المشكاة، وقلب المؤمن هو النار التي تحرقه","لا علاقة مباشرة بين القرآن وقلب المؤمن في آية النور","القرآن هو الزيت الذي يمد المصباح بالوقود، وقلب المؤمن هو المشكاة التي يشتعل فيها الإيمان"],
+    correct: 3,
+    note: "القرآن الكريم يمثل المادة التي تمد القلب بالنور، فهو يشبه الزيت في آية سورة النور الذي «يكاد يضيء ولو لم تمسسه نار»، بينما قلب المؤمن هو المشكاة التي يشتعل فيها نور الإيمان بهذا الزيت الدائم."
+  },
+  { axis: "محاضرة معجزة القرآن — القرآن المعجزة الكبرى",
+    q: "لماذا اعتبر الدكتور فريد الأنصاري القرآن الكريم «المعجزة الكبرى» للنبي ﷺ مقارنة بالمعجزات الحسية الأخرى?","options": ["لأنه يحتوي على مفاتيح حلول المعضلات الإنسانية وهو معجزة معنوية خالدة، بينما المعجزات المادية نادرة الذكر في القرآن ولا تقارن بعظمته","لأن المعجزات الحسية لم تكن حقيقية","لأن النبي ﷺ لم يأتِ بأي معجزات حسية طوال حياته","لأن المعجزات الحسية اقتصرت على كبار الصحابة دون سائر الناس"],
+    correct: 0,
+    note: "المعجزات الحسية -رغم صحة وقوعها وتواترها- لم يذكرها القرآن إلا نادراً وبدون تفصيل، بينما القرآن هو التوثيق الكامل الذي لا يقارن بغيره من المعجزات؛ وشبّه ذلك بمقارنة السيف بالعصا, إذ لا وجه للمقارنة بين كلام رب العالمين والمعجزات المادية."
+  },
+  { axis: "محاضرة معجزة القرآن — الفرق بين المصحف والقرآن",
+    q: "ما الفرق الجوهري الذي ذكره الدكتور فريد الأنصاري بين «المصحف» و«القرآن الكريم»؟",
+    options: ["القرآن هو الكتاب المكتوب، أما المصحف فهو ما يُحفظ في الصدور فقط","لا فرق بينهما، فكلاهما مصطلح لنفس الشيء","المصحف هو المطبوع والمكتوب، أما القرآن فيبدأ حينما يبدأ العبد بتلاوته والقلب بالاشتغال به","القرآن خاص بالأنبياء، أما المصحف فهو لعموم الناس"],
+    correct: 2,
+    note: "أوضح الدكتور أن الأوراق المكتوب عليها هي «مصحف» أو «صحف»، وأن القرآن لا يبدأ إلا ببداية التلاوة الفعلية، فحين ينطق العبد بلسانه «الحمد لله رب العالمين» يكون قد بدأ القرآن, أما المكتوب أو المنسوخ فهو مصحف يحتاج إلى من يقرأه ليصبح قرآناً متلواً."
+  },
+  { axis: "محاضرة معجزة القرآن — قيام الليل وتحمّل ثقل القرآن",
+    q: "لماذا أمر الله سبحانه وتعالى النبي ﷺ بقيام الليل في بداية نزول الوحي كما ورد في سورة المزمل؟",
+    options: ["لزيادة عدد الصلوات المفروضة", "ليتقوّى قلبه على تحمّل ثقل القرآن والرسالة العظيمة", "لطلب المغفرة للصحابة", "للتفرغ لتأليف الكتب"],
+    correct: 1,
+    note: "قيام الليل وسيلة لتربية النفس وتقويتها حتى يمتلك العبد قلباً عظيماً وقوياً قادراً على تحمّل «ثقل القرآن» والرسالة العظيمة، لأن للقرآن وقعاً عظيماً وتأثيراً عميقاً يحتاج إلى نفس مستعدة ومتربية لتقبّله."
+  },
+  { axis: "محاضرة معجزة القرآن — إسلام عمر بن الخطاب",
+    q: "ما السبب الأساسي الذي أشار إليه المحاضر كعامل مشترك في قصة إسلام عمر بن الخطاب رضي الله عنه؟",
+    options: ["المناظرات الفكرية مع كبار قريش", "مشاهدة معجزات النبي ﷺ الحسية", "كثرة زيارته لبيت النبي ﷺ ومجالسته", "سماع جزء من كلام الله (القرآن الكريم)"],
+    correct: 3,
+    note: "قصة إسلام عمر رضي الله عنه، رغم تعدد رواياتها، اتحدت في سبب جوهري واحد وهو سماع جزء من كلام الله. هذا السماع كان نقطة التحول التي غيّرت مجرى حياته، من رجل يصارع إلى قائد صانع للحضارة."
+  },
+  { axis: "محاضرة معجزة القرآن — مفهوم التلقّي",
+    q: "كيف فسّر الدكتور فريد الأنصاري مفهوم «التلقّي» في قوله تعالى: ﴿فَتَلَقَّى آدَمُ مِنْ رَبِّهِ كَلِمَاتٍ﴾؟",
+    options: ["استقبال الكلمات بكل جوارحه وشوق واحتياج شديد لرحمة الله", "الاستماع للكلمات بشكل عابر دون تأثر", "حفظ الكلمات وترديدها دون إدراك لمعناها", "تلقّي الكلمات في وقت الرخاء دون شعور بالذلة بين يدي الله"],
+    correct: 0,
+    note: "التلقي يعني الاستقبال بكل الحواس والجوارح، كما لو كان الإنسان يتلقى شيئاً ثميناً جداً من مكان عالٍ يخشى ضياعه أو انكساره إن لم يُحكم قبضته عليه؛ وهذا النوع من التلقي نابع من الشوق والحاجة الماسة، وهو ما جعل آدم عليه السلام يتفاعل مع كلمات ربه توبةً وإنابة."
+  },
+
+  { axis: "سوية المؤمن: الثبات — سبب التقلبات والانتكاسات",
+    q: "ما السبب الرئيس وراء كثير من التقلبات والانتكاسات والتراجع في طريق الاستقامة والعلم كما ذكر الشيخ أحمد السيد؟",
+    options: ["قلة القراءة والاطلاع", "عدم وجود وقت فراغ", "أسباب نفسية وصدمات يتعرض لها الإنسان", "ضعف الذكاء والقدرات العقلية"],
+    correct: 2,
+    note: "كثير من التقلبات والانتكاسات في الطريق تعود لأسباب نفسية بمعناها العام، مثل الصدمة التي قد يتلقاها الشاب عند اكتشاف أخطاء أستاذ كان يظنه مثالياً، أو التعامل الجاف والسيء من الوالدين باسم الدين."
+  },
+  { axis: "سوية المؤمن: الثبات — الدوائر الثلاث",
+    q: "ما الدوائر الثلاث التي ذكر الشيخ أن ضبط العناية بها يقي الإنسان من القلق من الانحراف أو التقلبات؟",
+    options: ["دائرة المال، ودائرة الشهرة، ودائرة العلاقات الاجتماعية", "دائرة العلم، ودائرة الإيمان، ودائرة السوية النفسية", "دائرة الحفظ، ودائرة القراءة، ودائرة التدريس", "دائرة الرياضة، ودائرة التغذية، ودائرة النوم"],
+    correct: 1,
+    note: "العناية بهذه الدوائر الثلاث (العلم، الإيمان، السوية النفسية) وتفاصيلها من أهم الدوائر التي تُعين الإنسان وتُثبّته في طريقه."
+  },
+  { axis: "سوية المؤمن: الثبات — العلم سبب الثبات",
+    q: "كيف يكون العلم مصدراً وسبباً من أسباب الثبات على الدين؟",
+    options: ["لأنه يمنح الإنسان شهرة ومكانة اجتماعية", "لأنه يضمن للإنسان وظيفة مادية مرموقة", "بمجرد جمع أكبر قدر من المعلومات وحفظ الكتب", "لأنه يُبصّر الإنسان بحقائق ومحاسن هذا الطريق (الإسلام والشريعة)"],
+    correct: 3,
+    note: "وجه كون العلم سبباً للثبات أنه يُبصّر الإنسان بحقائق ومحاسن طريق الإسلام والشريعة والعبودية والاحتياج إليها، ولذلك يجب ألا يغيب عن طالب العلم أن العلم وسيلة للعبودية والثبات لا غاية مجردة لذاته."
+  },
+  { axis: "سوية المؤمن: الثبات — حياة القلب",
+    q: "ما المعنى المركزي في دائرة الإيمان الذي يمنحه الله للعبد كمنحة ربانية ويكون مصدراً دائماً للثبات؟",
+    options: ["حياة القلب", "الذكاء الحاد", "التحدث بطلاقة", "كثرة الجدال والنقاش"],
+    correct: 0,
+    note: "«حياة القلب» هي المنحة الربانية العظيمة التي إذا وُجدت مثّلت المصدر الدائم للثبات، لأن القلوب الحية تمتلك خاصية «التصحيح الذاتي»، فيدق ناقوس الخطر فوراً عند الغفلة أو تسلل أمراض القلوب كالرياء والعجب."
+  },
+  { axis: "سوية المؤمن: الثبات — الذكر مؤشر حياة القلب",
+    q: "أي الأمور التالية ذكر الشيخ أنه يُعد «سبباً ومؤشراً» في آن واحد على حياة القلب؟",
+    options: ["السفر الكثير والتنقل", "كثرة التأليف والكتابة", "كثرة ذكر الله سبحانه وتعالى", "اعتزال الناس تماماً"],
+    correct: 2,
+    note: "أول وأهم أمر يمثّل سبباً ومؤشراً لحياة القلب هو كثرة ذكر الله، واستشهد الشيخ بالحديث الصحيح: «مثل الذي يذكر ربه والذي لا يذكر ربه كمثل الحي والميت»."
+  },
+  { axis: "سوية المؤمن: الثبات — التقوى مؤشر حياة القلب",
+    q: "ما حقيقة «التقوى في اجتناب المعاصي» التي اعتبرها الشيخ مؤشراً حقيقياً على حياة القلب؟",
+    options: ["أن يرجع الإنسان المعاصي خوفاً من لوم أصدقائه", "أن يجتنب المعاصي حال كون الرادع له هو الله وحده دون خوف من أحد من الناس", "أن يترك المعصية لعدم قدرته المادية عليها", "أن يتظاهر بترك المعاصي أمام المجتمع فقط"],
+    correct: 1,
+    note: "المؤشر الثاني لحياة القلب هو التقوى المتمثلة في أن يقف الإنسان أمام المعاصي ولا يكون بينه وبينها رادع إلا تقوى الله، لا نظر أحد، ولا خوف أهل، ولا حياء من صديق."
+  },
+  { axis: "سوية المؤمن: الثبات — تعظيم الحرمات",
+    q: "ما المؤشر الثالث الذي ذكره الشيخ لحياة القلب وقاس به تعظيم الأزمان والأماكن الفاضلة؟",
+    options: ["القدرة على قراءة الكتب الطويلة سريعاً", "كثرة النوم والراحة في مواسم الطاعات", "نقد الآخرين والبحث عن زلاتهم", "تعظيم حرمات الله وشعائره"],
+    correct: 3,
+    note: "المؤشر الثالث الدقيق هو تعظيم حرمات الله وشعائره، مستشهداً بقوله تعالى ﴿ذَلِكَ وَمَنْ يُعَظِّمْ شَعَائِرَ اللَّهِ فَإِنَّهَا مِنْ تَقْوَى الْقُلُوبِ﴾، وضرب مثالاً بأن عدم تأثر القلب بأيام الله المعظمة كليلة القدر أو يوم عرفة مؤشر سلبي خطير."
+  },
+  { axis: "سوية المؤمن: الثبات — الجبن والبخل",
+    q: "ما الصفتان اللتان استعاذ منهما النبي ﷺ واعتبرهما الشيخ مركزي الانحراف وعدم السوية النفسية؟",
+    options: ["الجبن والبخل", "الغضب والسرعة", "النسيان والخطأ", "الفرح والمرح"],
+    correct: 0,
+    note: "الجبن والبخل يجمعان كثيراً من معاني عدم السوية النفسية لما فيهما من دناءة النفس، والجبن بالذات يؤدي إلى الكذب والخيانة والتقلب والنفاق وعدم الثبات."
+  },
+  { axis: "سوية المؤمن: الثبات — الظرف الاجتماعي الصالح",
+    q: "من حيث الوسائل الملموسة، ما الوسيلة العظمى التي توفر «الظرف الاجتماعي الصالح» المعين على السوية النفسية والثبات؟",
+    options: ["العزلة التامة في مكان منقطع", "الانغماس في وسائل التواصل الاجتماعي طوال اليوم", "المحيط الاجتماعي الصالح (العائلة، الصاحب الصالح، الزوج الصالح، المربي)", "السفر المستمر للسياحة"],
+    correct: 2,
+    note: "الظرف الاجتماعي الصالح المتكوّن من العائلة والصحبة والزوج الصالح والمربي من أعظم الوسائل التي تبدد العوائق النفسية، وإذا فُقد بعضها وجب على الإنسان تعويضه بالبحث عن البديل الصالح كالصاحب الصالح أو الزوج الصالح."
+  },
+  { axis: "سوية المؤمن: الثبات — ملخص الدوائر الثلاث",
+    q: "كيف لخّص الشيخ العلاقة والترتيب بين الدوائر الثلاث (العلم، السوية النفسية، الإيمان) في ختام حديثه؟",
+    options: ["الإيمان هو البداية، والعلم هو الحامل، والسوية هي النهاية", "العلم مبدأ، والسوية النفسية ظرف حامل، والإيمان غاية ومنتهى", "السوية النفسية هي المبدأ، والعلم هو الغاية، والإيمان مجرد وسيلة", "لا توجد أي علاقة أو رابط بين هذه الدوائر الثلاث"],
+    correct: 1,
+    note: "لخّص الشيخ الفكرة بأن العلم هو المبدأ والمنطلق، والسوية النفسية بما تحمله من معتدلات وأخلاق وظروف اجتماعية هي الظرف الحامل، بينما الإيمان هو الغاية والمنتهى الذي يسعى إليه المؤمن لثباته."
+  }
+];
+
+const materials = [
+  { type: "كتاب", title: "كتاب الطريق إلى القرآن — لإبراهيم عمر السكران", count: 10 },
+  { type: "محاضرة", title: "معجزة القرآن — د. فريد الأنصاري", count: 6 },
+  { type: "محاضرة", title: "سوية المؤمن: الثبات — الشيخ أحمد السيد", count: 10 }
+];
+
+let acc = 0;
+materials.forEach(m => { m.start = acc; m.points = m.count; acc += m.count; m.end = acc - 1; });
+
+function getMaterialIndexForQuestion(qIndex){
+  return materials.findIndex(m => qIndex >= m.start && qIndex <= m.end);
+}
+
+let screen = "intro";
+let participantName = "";
+let current = 0;
+let pendingMaterialIndex = 0;
+let answered = new Array(questions.length).fill(null);
+let submitStatus = "idle";
+
+// تعديل وقت المؤقت التنازلي إلى 30 دقيقة (1800 ثانية)
+let timeLeft = 1800; 
+let timerInterval = null;
+
+const cardArea = document.getElementById('cardArea');
+const timerBanner = document.getElementById('timerBanner');
+
+function updateTimerDisplay() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  timerBanner.textContent = `الوقت المتبقي: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+}
+
+function startTimer() {
+  timerBanner.style.display = 'block';
+  updateTimerDisplay();
+  
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timeLeft = 0;
+      updateTimerDisplay();
+      screen = "result"; 
+      render(); 
+      submitResult();
+    } else {
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+
+function renderIntro(){
+  // تحديث نص الواجهة ليعرض 30 دقيقة بدلاً من 15
+  cardArea.innerHTML = `
+    <p class="intro-desc">اختبار قصير لمتابعة استيعابكم لمواد الأسبوع الأول والثاني من برنامج اغتنم.<br>أسئلة في كل محور، مع أجوبة تعليلية موافقة لتعميق فهمكم للمواد وزيادة معرفتكم، ونقطة واحدة لكل إجابة صحيحة.</p>
+    <div class="intro-stats">
+      <div class="stat"><b>${questions.length}</b><span>أسئلة</span></div>
+      <div class="stat"><b>${questions.length}</b><span>نقطة</span></div>
+      <div class="stat"><b>~30</b><span>دقيقة</span></div>
+    </div>
+    <label for="nameInput">الاسم الكامل</label>
+    <input type="text" id="nameInput" placeholder="اكتب اسمك هنا" value="${participantName}">
+    <button class="primary" id="startBtn" disabled>ابدأ الاختبار</button>
+  `;
+  const nameInput = document.getElementById('nameInput');
+  const startBtn = document.getElementById('startBtn');
+  function checkName(){
+    startBtn.disabled = nameInput.value.trim().length < 2;
+  }
+  nameInput.addEventListener('input', checkName);
+  checkName();
+  startBtn.addEventListener('click', () => {
+    participantName = nameInput.value.trim();
+    pendingMaterialIndex = getMaterialIndexForQuestion(current);
+    screen = "materialIntro";
+    render();
+    if (!timerInterval) {
+      startTimer();
+    }
+  });
+}
+
+function renderMaterialIntro(){
+  const m = materials[pendingMaterialIndex];
+  const icon = m.type === "كتاب" ? "📖" : "🎙️";
+  cardArea.innerHTML = `
+    <div class="material-screen">
+      <div class="material-icon">${icon}</div>
+      <div class="material-chip">مادة ${pendingMaterialIndex + 1} من ${materials.length}</div>
+      <div class="material-part">نوع المادة: ${m.type}</div>
+      <h2 class="material-title">العنوان: «${m.title}»</h2>
+      <div class="material-stats">
+        <div class="stat"><b>${m.count}</b><span>أسئلة</span></div>
+        <div class="stat"><b>${m.points}</b><span>نقاط</span></div>
+      </div>
+      <button class="primary" id="materialStartBtn">ابدأ أسئلة هذه المادة</button>
+      ${pendingMaterialIndex > 0 ? '<button class="ghost" id="materialBackBtn">رجوع للمادة السابقة</button>' : ''}
+    </div>
+  `;
+  
+  document.getElementById('materialStartBtn').addEventListener('click', () => {
+    screen = "quiz";
+    render();
+  });
+
+  if (pendingMaterialIndex > 0) {
+    document.getElementById('materialBackBtn').addEventListener('click', () => {
+      current = materials[pendingMaterialIndex - 1].end;
+      screen = "quiz";
+      render();
+    });
+  }
+}
+
+function renderQuiz(){
+  const item = questions[current];
+  const chosen = answered[current];
+  const letters = ['أ','ب','ج','د'];
+  const pct = Math.round(((current) / questions.length) * 100);
+
+  let optionsHtml = item.options.map((opt, i) => {
+    let cls = 'option';
+    if(chosen !== null){
+      if(i === item.correct) cls += ' correct';
+      else if(i === chosen) cls += ' wrong';
+    }
+    return `<div class="${cls}" data-i="${i}">
+      <div class="letter">${letters[i]}</div>
+      <div>${opt}</div>
+    </div>`;
+  }).join('');
+
+  cardArea.innerHTML = `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="qcount">السؤال ${current + 1} من ${questions.length}</div>
+    <div class="axis-label">${item.axis}</div>
+    <div class="question">${item.q}</div>
+    <div class="options">${optionsHtml}</div>
+    <div class="feedback" id="feedback" style="${chosen !== null ? 'display:block;' : ''}">${item.note}</div>
+    <div class="nav">
+      <button class="secondary" id="prevBtn">السابق</button>
+      <button class="primary" id="nextBtn" ${chosen === null ? 'disabled' : ''}>${current === questions.length - 1 ? 'إنهاء الاختبار' : 'التالي'}</button>
+    </div>
+  `;
+
+  document.querySelectorAll('.option').forEach(el => {
+    el.addEventListener('click', () => {
+      if(answered[current] !== null) return;
+      answered[current] = parseInt(el.getAttribute('data-i'));
+      renderQuiz();
+    });
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    const matIndex = getMaterialIndexForQuestion(current);
+    if (current === materials[matIndex].start) {
+      pendingMaterialIndex = matIndex;
+      screen = "materialIntro";
+      render();
+    } else if (current > 0) {
+      current--;
+      renderQuiz();
+    } else {
+      screen = "intro";
+      render();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if(current < questions.length - 1){
+      const finishingMaterial = getMaterialIndexForQuestion(current);
+      current++;
+      const nextMaterial = getMaterialIndexForQuestion(current);
+      if(nextMaterial !== finishingMaterial){
+        pendingMaterialIndex = nextMaterial;
+        screen = "materialIntro";
+      }
+      render();
+    }
+    else { 
+      if(timerInterval) clearInterval(timerInterval);
+      timerBanner.style.display = 'none';
+      screen = "result"; 
+      render(); 
+      submitResult(); 
+    }
+  });
+}
+
+function computeScore(){
+  let score = 0;
+  questions.forEach((q, i) => { if(answered[i] === q.correct) score++; });
+  return score;
+}
+
+async function submitResult(){
+  const score = computeScore();
+  const payload = {
+    name: participantName,
+    score: score,
+    total: questions.length,
+    timestamp: new Date().toISOString(),
+    answers: questions.map((q, i) => ({ axis: q.axis, correct: answered[i] === q.correct }))
+  };
+
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf("ضع_هنا") === 0){
+    submitStatus = "not_configured";
+    renderResultStatus();
+    return;
+  }
+
+  try{
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    submitStatus = "sent";
+  }catch(err){
+    submitStatus = "failed";
+  }
+  renderResultStatus();
+}
+
+function renderResultStatus(){
+  const el = document.getElementById('statusLine');
+  if(!el) return;
+  if(submitStatus === "sent") el.textContent = "تم تسجيل نتيجتك بنجاح";
+  else if(submitStatus === "failed") el.textContent = "تعذّر تسجيل النتيجة تلقائياً، يرجى إبلاغ المشرف";
+  else if(submitStatus === "not_configured") el.textContent = "لم يُفعّل التسجيل التلقائي بعد";
+  else el.textContent = "جارٍ تسجيل نتيجتك...";
+}
+
+function renderResult(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  timerBanner.style.display = 'none';
+
+  const score = computeScore();
+  cardArea.innerHTML = `
+    <div class="result">
+      <div class="icon-ok">✓</div>
+      <h2>تقبل الله منك سيدي ${participantName}</h2>
+      <p class="dua">ندعو الله عز وجل أنك اغتنمت هذا الأسبوعين كما يرضي ربنا تعالى</p>
+      <div class="score">${score} / ${questions.length}</div>
+      <div class="score-label">إجابة صحيحة</div>
+      <div class="status-line" id="statusLine">جارٍ إرسال نتيجتك...</div>
+      <button class="ghost" id="restartBtn">إعادة الاختبار</button>
+    </div>
+  `;
+  renderResultStatus();
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    current = 0;
+    timeLeft = 1800; // إعادة تعيين الوقت لـ 30 دقيقة عند تكرار الاختبار
+    answered = new Array(questions.length).fill(null);
+    submitStatus = "idle";
+    screen = "intro";
+    render();
+  });
+}
+
+function render(){
+  if(screen === "intro") renderIntro();
+  else if(screen === "materialIntro") renderMaterialIntro();
+  else if(screen === "quiz") renderQuiz();
+  else if(screen === "result") renderResult();
+}
+
+render();
+</script>
+</body>
+</html>
